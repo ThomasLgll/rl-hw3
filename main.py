@@ -62,7 +62,7 @@ class config():
     saving_freq = 1000
     eval_freq = 100
 
-    double = None
+    double = True
 
 def main(env, double):
     config.double = double
@@ -104,7 +104,7 @@ if __name__=='__main__':
     seed_all(0, env)
 
     # set double to True for Double DQN, False for DQN
-    double = False
+    double = True
     main(env, double)
     csv_plot(config.csv_dir, config.output_path)
 

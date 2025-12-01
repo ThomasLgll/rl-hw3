@@ -309,10 +309,15 @@ class DQNTrainer(object):
         ######################## END YOUR CODE #######################
         return loss
 
-    def compute_DoubleDQN_loss(self, state_batch, action_batch,
-                               reward_batch, next_state_batch,
-                               done_batch):
-        '''
+    def compute_DoubleDQN_loss(
+        self,
+        state_batch,
+        action_batch,
+        reward_batch,
+        next_state_batch,
+        done_batch
+    ):
+        """
         :param state_batch: Tensor (batch_size x state_dims),
         batched tensor of states collected during training
         :param action_batch: LongTensor (batch_size x action_dims)
@@ -321,7 +326,7 @@ class DQNTrainer(object):
         batched tensor of next states
         :param done_batch: Tensor of bools (batch_size x 1)
         :return: scalar
-        '''
+        """
         '''
         TODO:               
         Calculate the MSE loss of this step.
@@ -337,8 +342,24 @@ class DQNTrainer(object):
         loss = None
         ##############################################################
         ############### YOUR CODE HERE - 8-10 lines ##################
+        q_values = self.q_network(state_batch)
+        action_batch = action_batch.squeeze()
+        q_values_taken = q_values.gather(1, action_batch.unsqueeze(1)).squeeze(1)
 
+        with torch.no_grad():
+            next_q_online = self.q_network(next_state_batch)
+            next_actions = next_q_online.argmax(dim=1, keepdim=True)
 
+            next_q_target = self.target_network(next_state_batch)
+            next_q_values = next_q_target.gather(1, next_actions).squeeze(1)
+
+            Q_samp = torch.where(
+                done_batch,
+                reward_batch,
+                reward_batch + self.config.gamma * next_q_values
+            ) # shape: (batch_size,)
+
+        loss = torch.mean((Q_samp - q_values_taken) ** 2)
         ##############################################################
         ######################## END YOUR CODE #######################
         return loss
